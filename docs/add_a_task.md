@@ -42,6 +42,8 @@ env:
 
 If the state already says everything the task needs, set `policy_cameras: false`. The task and recovery policies then learn from the state alone, which is faster. The safety critic still sees the cameras. The assembly tasks do this.
 
+The scripts now know your task: `bash scripts/collect_data.sh my_task`, and so on. The next sections say what they need.
+
 ## 3. Provide data
 
 | Kind | What it shows | How many | Ways to record it |
@@ -66,7 +68,7 @@ If your simulator can go back in time, add `save_state()` and `load_state()`. Th
 
 Set `online.takeover_penalty: 1.0` if the task policy starts to rely on recovery (`recovery active` keeps rising during training). It then loses reward whenever recovery has to step in.
 
-For scripts, implement `expert`, `near_failure`, `fail` and `recover` as generators of actions. `sevi/envs/toy.py` is the shortest example. For teleoperation, run `collect.py --teleop keyboard` (or `spacemouse`).
+For scripts, implement `expert`, `near_failure`, `fail` and `recover` as generators of actions. `sevi/envs/assembly.py` has examples. For teleoperation, run `collect.py --teleop keyboard` (or `spacemouse`).
 
 **The demonstrations must include the situations the policy will get into.** An expert with exact knowledge may never get there. Our first gear expert always hit the shaft, so the policies got stuck on its rim. Now it lines up with the same error as the policy and has to find the way in from the rim. Also avoid motions on a timer: a policy has no clock.
 

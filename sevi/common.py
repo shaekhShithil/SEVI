@@ -35,7 +35,7 @@ def parse(description, **flags):
     )
     cfg.task = args.task
     if cfg.device == "cuda" and not torch.cuda.is_available():
-        print("No NVIDIA graphics card found, using the processor. Training on images then takes many hours, even for the toy example.")
+        print("No NVIDIA graphics card found, using the processor. Training then takes many hours.")
         cfg.device = "cpu"
     random.seed(cfg.seed), np.random.seed(cfg.seed), torch.manual_seed(cfg.seed)
     return args, cfg
