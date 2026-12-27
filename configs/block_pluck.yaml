@@ -1,0 +1,22 @@
+# The paper's MuJoCo Block Plucking task. Needs no Isaac Sim.
+env:
+  cls: sevi.envs.block_pluck:BlockPluckEnv
+  max_steps: 300        # 6 s at 50 Hz, as in the paper
+  # Actions are measured from the hand and reach up to 12 cm, see `max_translation` in the environment.
+  position_noise: 0.01  # metres, random placement of the whole stack
+  angle_noise: 0.1      # radians, random turn of the top block
+  progress_discount: 0.96  # pay the reward terms once, as progress, not at every step. Must equal rlpd.gamma. null: every step
+  require_grasp: true   # success needs the yellow block held and lifted. false: moving it out is enough, as in UNISafe
+  ood: null             # test condition: slippery, rough, moved, lighting, distractors, sliding, turned or sliding_turned
+collect: {success: 150, failure: 300, recovery: 150, attempt: 1200, noise: 0.015}  # noise 0.015 moves the target by 1.8 mm per step
+# The task policy starts by copying the demonstrations and stays close to them (`online.pretrain`, `bc_weight`).
+# Plain RLPD hardly ever learned to grasp and lift within 10,000 steps. `target_entropy: -3` is noise of about 0.01 per
+# action. With SERL's level the pull gets shaky, the stack falls more often and the policy stops trying.
+rlpd: {gamma: 0.96, bc_weight: 200, bc_fixed: true, actor_encoder: true, target_entropy: -3}
+esc: {false_alarms: 0.6, lead: 8}  # a pushed red block falls 5 steps after it slips, and recovery has to start 3 steps before that
+# Recovery copies the rescues of an expert and stays in control until the end of the episode. Handing back after 20 safe
+# steps looked as good with finished policies, but policies trained that way became reckless: 90 of 160 episodes unsafe
+# without the filter, against 21 for policies trained without SEVI.
+recovery: {data: rescue, steps: 6000, lr: 3.0e-4, other_data: 0.5, bc_weight: 100, hold: 300, arm_only: true}
+# `takeover_penalty` teaches the task policy to avoid situations in which recovery has to step in.
+online: {steps: 20000, pretrain: 2000, explore_steps: 7000, explore_entropy: -1, takeover_penalty: 1.0}

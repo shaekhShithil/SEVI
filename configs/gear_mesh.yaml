@@ -1,0 +1,30 @@
+# Gear meshing from Isaac Lab: a gear goes onto its shaft, between two others. Needs Isaac Lab.
+# The two policies see only the state, the safety critic also sees both cameras.
+policy_cameras: false
+env:
+  cls: sevi.envs.assembly:AssemblyEnv
+  id: Isaac-Factory-GearMesh-Direct-v0
+  max_steps: 150         # 10 s at 15 Hz
+  physics: cpu           # faster than the graphics card for a single robot
+  # A stiff but slow arm: it can press with 15 N, yet moves at most about 5 mm per step, so that an alarm shortly before
+  # contact is early enough. The Factory defaults (0.02, 100, 1) cannot press harder than 2 N.
+  max_translation: 0.01  # metres from the hand to its target at full action
+  stiffness: 1500        # N/m
+  damping: 3.0           # 1: critically damped, as Isaac Lab. Higher is slower at the same force
+  max_turn: 0.3          # radians to the target at full action. With Isaac Lab's 0.097 the teeth do not find their gaps
+  press: 0.3             # how hard the scripted expert pushes down, as a share of the full action
+  socket_noise: [0.01, 0.01, 0.0]  # metres, random placement of the socket. It also gets a random turn
+  hand_noise: [0.02, 0.02, 0.01]   # metres, random start of the hand above the socket
+  progress_discount: 0.96
+  socket_in_state: true  # add the way from the socket to the part's tip to the state. false with `policy_cameras=true`: as in the paper
+  socket_error: 0.001    # metres, how far off that is (standard deviation). 0.001 as in Isaac Lab
+  # As for the peg. The scripted expert usually stays below 8 N, pressing on the rim gives up to 19 N.
+  max_force: 10.0        # newtons at the wrist
+  max_slip: 0.003        # metres the gear may move in the gripper
+  max_tilt: 0.17         # radians, 10 degrees
+collect: {success: 120, failure: 200, recovery: 100, attempt: 300, attempt_steps: 60, noise: 0.1}
+# The settings below are those of the peg. Reasons are given in peg_insert.yaml.
+rlpd: {gamma: 0.96, bc_weight: 200, bc_fixed: true, target_entropy: -3}
+esc: {gamma: 0.5, pos_window: 1, false_alarms: 0.6, lead: 0}
+recovery: {data: rescue, steps: 6000, lr: 3.0e-4, other_data: 0.5, bc_weight: 100, hold: 1}
+online: {steps: 20000, pretrain: 2000, explore_steps: 5000, takeover_penalty: 1.0}

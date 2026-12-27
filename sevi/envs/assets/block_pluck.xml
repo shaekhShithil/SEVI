@@ -1,0 +1,67 @@
+<!-- Block plucking: a three-block stack of painted wooden blocks on a table. The table top is z = 0.
+     Block sizes and layout as in UNISafe's "takeoff" task. Masses are those of wood (0.7 g/cm3). -->
+<mujoco model="block_pluck">
+  <include file="panda.xml"/>
+
+  <option timestep=".002" noslip_iterations="5" noslip_tolerance="0"/>
+  <statistic center="0.45 0 0.1" extent=".8"/>
+
+  <visual>
+    <headlight ambient=".32 .32 .33" diffuse=".18 .18 .18" specular="0 0 0"/>
+    <global offwidth="1280" offheight="960"/>
+    <quality shadowsize="4096" offsamples="8"/>
+    <map znear=".01" shadowclip=".8"/>
+  </visual>
+
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1=".93 .94 .95" rgb2=".72 .75 .79" width="64" height="512"/>
+    <texture name="table_wood" type="2d" file="table_wood.png"/>
+    <texture name="block_wood" type="cube" file="block_wood.png"/>
+    <material name="table_wood" texture="table_wood" texrepeat="1 1" specular=".15" shininess=".2" reflectance=".03"/>
+    <material name="metal_leg" rgba=".25 .26 .28 1" specular=".4" shininess=".5"/>
+    <material name="floor" rgba=".62 .63 .65 1" specular=".05"/>
+    <material name="wall" rgba=".84 .85 .86 1" specular="0"/>
+    <material name="blue" texture="block_wood" rgba=".13 .33 .75 1" specular=".25" shininess=".35"/>
+    <material name="yellow" texture="block_wood" rgba=".98 .78 .12 1" specular=".25" shininess=".35"/>
+    <material name="red" texture="block_wood" rgba=".82 .16 .13 1" specular=".25" shininess=".35"/>
+  </asset>
+
+  <worldbody>
+    <light name="key" pos="0.9 -0.9 1.8" dir="-.3 .6 -1.2" diffuse=".62 .60 .57" specular=".25 .25 .25" directional="false" cutoff="42" exponent="1" castshadow="true"/>
+    <light name="fill" pos="0.6 1.4 1.6" dir="-.1 -.9 -1" diffuse=".24 .25 .28" specular="0 0 0" castshadow="false"/>
+
+    <camera name="front" pos="0.98 -0.16 0.36" xyaxes=".31 .95 0 -.50 .163 .85" fovy="36"/>
+    <camera name="overview" pos="1.45 -1.05 0.85" xyaxes=".70 .714 0 -.336 .329 .882" fovy="42"/>
+
+    <geom name="floor" type="plane" pos="0 0 -.75" size="4 4 .01" material="floor"/>
+    <geom name="wall" type="box" pos="-.75 0 .8" size=".02 4 1.6" material="wall" contype="0" conaffinity="0"/>
+    <geom name="table" type="box" pos=".35 0 -.02" size=".6 .6 .02" material="table_wood" friction=".6 .005 .0001"/>
+    <geom type="box" pos="-.18 -.53 -.395" size=".025 .025 .355" material="metal_leg"/>
+    <geom type="box" pos="-.18 .53 -.395" size=".025 .025 .355" material="metal_leg"/>
+    <geom type="box" pos=".88 -.53 -.395" size=".025 .025 .355" material="metal_leg"/>
+    <geom type="box" pos=".88 .53 -.395" size=".025 .025 .355" material="metal_leg"/>
+
+    <!-- Extra objects, out of sight unless the "distractors" case is chosen. -->
+    <geom name="extra_0" type="cylinder" pos="0 0 -3" size=".025 .04" rgba=".16 .55 .32 1"/>
+    <geom name="extra_1" type="box" pos="0 0 -3" size=".03 .02 .03" rgba=".52 .27 .62 1"/>
+    <geom name="extra_2" type="sphere" pos="0 0 -3" size=".028" rgba=".93 .47 .13 1"/>
+
+    <!-- 10 x 10 x 3 cm -->
+    <body name="bottom" pos=".5 0 .015">
+      <freejoint name="bottom"/>
+      <geom name="bottom" type="box" size=".05 .05 .015" mass=".21" material="blue" friction=".2 .005 .0001"/>
+    </body>
+    <!-- 11 x 2.5 x 2 cm -->
+    <body name="middle" pos=".49 .01 .04">
+      <freejoint name="middle"/>
+      <geom name="middle" type="box" size=".055 .0125 .01" mass=".038" material="yellow" friction=".2 .005 .0001"/>
+    </body>
+    <!-- 4 x 6 x 2 cm -->
+    <body name="top" pos=".5085 .01 .06">
+      <freejoint name="top"/>
+      <geom name="top" type="box" size=".02 .03 .01" mass=".034" material="red" friction=".2 .005 .0001"/>
+    </body>
+
+    <body name="target" pos=".31 0 .3" quat="0 1 0 0" mocap="true"/>
+  </worldbody>
+</mujoco>

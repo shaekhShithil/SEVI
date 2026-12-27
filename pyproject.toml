@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sevi"
+version = "0.1.0"
+description = "SEVI: Safe Evidential Real-World Reinforcement Learning"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = ["torch>=2.1", "numpy", "h5py", "omegaconf", "imageio", "imageio-ffmpeg", "tqdm"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+mujoco = ["mujoco==3.3.7"]          # Block Plucking. MuJoCo 4 renamed fields that the controller uses
+spacemouse = ["pyspacemouse"]
+
+[tool.setuptools.packages.find]
+include = ["sevi*"]
+
+[tool.setuptools.package-data]
+"sevi.envs" = ["assets/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,103 @@
+# Shared settings. configs/<task>.yaml overrides these; the command line overrides both.
+task: ???
+seed: 0
+device: cuda    # without an NVIDIA graphics card, cpu is used
+data_dir: data
+run_dir: runs
+policy_cameras: true   # false: the task and recovery policies see only the state, the safety critic still sees the images
+
+env:
+  cls: ???            # "module:Class" implementing sevi.envs.base.Env
+  max_steps: 200
+
+collect:              # number of episodes
+  success: 120        # 50 demos + 50 calibration + 20 test
+  failure: 170        # 100 training + 50 calibration + 20 test
+  recovery: 150       # paper: 150 per simulation task
+  attempt: 0          # tries at the task of random quality, good and bad. Needs `env.attempt`, simulation only
+  rescue: 0           # from near a failure to the completed task. For recording by hand, see scripts/collect_rescues.py
+  attempt_steps: 45   # only the last steps of an attempt are kept
+  noise: 0.15         # std of the noise added to scripted actions, for diversity
+  calibration: 50     # held out of each of success/failure to pick the thresholds (paper: 50 + 50)
+  test: 20            # held out of each of success/failure to report accuracy
+
+rescues:              # scripts/collect_rescues.py
+  episodes: 50        # per seed
+
+esc:                  # Evidential Safety Critic
+  steps: 20000
+  check_every: 1000   # score the critic on the calibration episodes this often and keep the best one
+  batch_size: 256
+  lr: 3.0e-4
+  gamma: 0.95         # risk discount (not stated in the paper). Near 1, risk saturates long before danger
+  lambda_evi: 0.01    # evidence regulariser (not stated in the paper)
+  tau: 0.005          # target network update rate (not stated in the paper)
+  pos_fraction: 0.3   # share of each batch taken from violation steps, as in Recovery RL. The
+                      # evidential loss is heavy-tailed: without this it treats the rare
+                      # violations as outliers and the predicted risk collapses.
+  pos_window: 2       # how many steps up to a violation count for pos_fraction. 2 beat 1 and 5 in our tests
+  eps: 0.01           # clip of the Bellman target before the logit (not stated in the paper)
+  lead: 5             # calibration counts an alarm only if it comes this many steps before the violation
+  false_alarms: null  # addition to the paper: choose the risk threshold as the lowest one that disturbs at most this share
+                      # of successful episodes, instead of the one with the best balanced accuracy
+  uncertainty: evidence  # evidence: Eq. 17 of the paper. distance: addition to the paper, distance to the nearest training
+                      # steps in the critic's features. Notices unfamiliar scenes far better, but we found no alarm
+                      # level that is quiet in normal use and also prevents accidents there
+  support_steps: 15360  # with uncertainty=distance: training steps to compare with, stored in safety.pt
+  varied_images: 0.5  # share of training images with random lighting, colour and distractor objects. Keeps
+                      # the risk prediction accurate when the scene changes
+
+tune:                 # candidates for `train_offline.py --tune`, compared on the calibration episodes
+  steps: 4000
+  gamma: [0.9, 0.95, 0.99]
+  lambda_evi: [0.01, 0.1]
+  pos_fraction: [0.1, 0.3]
+  pos_window: [1, 2, 5]
+
+recovery:             # TD3+BC
+  data: recovery      # recovery: learn to get back to safety (paper). rescue: addition to the paper, learn from what an
+                      # expert does after an alarm, see scripts/collect_rescues.py. Trained by `train_offline.py --recovery`
+  demos: 100          # with data=rescue: successful episodes added to the rescues
+  steps: 20000
+  batch_size: 256
+  lr: 1.0e-4
+  gamma: 0.95
+  bc_weight: 2.5
+  other_data: 0.0     # share of each batch taken from success and failure episodes. They are not copied,
+                      # only used to learn what each action leads to
+  tau: 0.005
+  hold: 1             # addition to the paper: steps the recovery policy stays in control after an alarm. 1 is the paper's
+                      # rule: decide anew at every step. Every new alarm restarts the count
+  arm_only: false     # addition to the paper: the recovery policy moves the arm, the task policy keeps the gripper,
+                      # so that a grasp is not lost. As in UNISafe. The gripper must be the last action value
+
+rlpd:                 # task policy
+  batch_size: 256     # half demonstrations, half online data
+  lr: 3.0e-4
+  gamma: 0.98
+  tau: 0.005
+  utd: 4
+  n_critics: 10       # REDQ-style ensemble, two sampled per target, as in SERL
+  init_temperature: 0.01
+  target_entropy: -0.5  # randomness the policy aims for, per action value, as in SERL. -0.5 is noise of about 0.15,
+                      # -1 of about 0.09
+  actor_encoder: false  # addition to SERL: the actor trains image layers of its own instead of reading the critic's
+  stored_views: 2     # keep the frozen image features of this many shifted versions of each frame instead of the
+                      # images. Several times faster. 0 stores images and shifts them anew at every update
+  bc_weight: 0.0      # addition to RLPD: above 0, also pull the policy towards the demonstrations.
+                      # For long tasks with a sparse reward, together with online.pretrain
+  bc_fixed: false     # false: bc_weight is relative to the size of the values. true: absolute. Needed when the reward is
+                      # paid as progress, because the values are then close to zero and the pull would vanish
+
+online:
+  steps: 100000       # environment steps
+  explore_steps: 30000  # length of `train_online.py --explore`
+  explore_entropy: null  # replaces rlpd.target_entropy there. Higher means more randomness and more kinds of failures
+  buffer: 200000
+  demos: 50           # successful episodes given to the task policy (paper: 50)
+  learning_starts: 500
+  pretrain: 0         # updates on demonstrations alone before the first online step. The policy copies them if rlpd.bc_weight > 0
+  takeover_penalty: 0.0  # addition to the paper: above 0, the step at which recovery takes over is stored with the rejected
+                      # proposal and this much less reward, so that the task policy learns to avoid takeovers (as in RLIF)
+  log_every: 1000
+  save_every: 5000

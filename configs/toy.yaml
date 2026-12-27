@@ -1,0 +1,7 @@
+# 2D environment without a simulator: runs the whole pipeline in minutes.
+env:
+  cls: sevi.envs.toy:ToyEnv
+  max_steps: 80
+esc: {steps: 3000}
+recovery: {steps: 3000}
+online: {steps: 6000, explore_steps: 5000, learning_starts: 200, save_every: 1000}

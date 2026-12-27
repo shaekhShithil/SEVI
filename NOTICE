@@ -1,0 +1,12 @@
+SEVI: Safe Evidential Real-World Reinforcement Learning
+
+This product includes material from other projects:
+
+- SERL (https://github.com/rail-berkeley/serl), Copyright 2024 Jianlan Luo, Zheyuan Hu, Charles Xu,
+  You-Liang Tan, Apache License 2.0: the Block Plucking scene, its rules and
+  the arm controller (sevi/envs/block_pluck.py, sevi/envs/assets/block_pluck.xml), changed as described
+  there. The ResNet-10 weights released with SERL are downloaded on first use and converted.
+- Isaac Lab (https://github.com/isaac-sim/IsaacLab), BSD-3-Clause: the assembly tasks use its Factory environments.
+  Nothing is copied, Isaac Lab has to be installed separately.
+- MuJoCo Menagerie (https://github.com/google-deepmind/mujoco_menagerie): the Franka Emika Panda and
+  Robotiq 2F-85 models, under the licences in sevi/envs/assets/franka_emika_panda and robotiq_2f85.
