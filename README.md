@@ -157,8 +157,6 @@ Data goes to `data/<task>`, models and logs to `runs/<task>`.
 | Nut Threading | `nut_thread` | Isaac Lab |
 | Gear Meshing | `gear_mesh` | Isaac Lab |
 
-**More clips.** Block Plucking: [attempts in a row](media/block_pluck_first_16_attempts.mp4), [recovery saves the stack](media/block_pluck_recovery_saves.mp4), [recovery fails](media/block_pluck_recovery_fails.mp4). RLPD alone and with SEVI, side by side: [peg](media/peg_insert_16_attempts.mp4), [nut](media/nut_thread_15_attempts.mp4), [gear](media/gear_mesh_15_attempts.mp4).
-
 ## Use SEVI in your own code
 
 The filter sits between your policy and the robot:
