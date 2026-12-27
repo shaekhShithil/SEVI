@@ -47,13 +47,12 @@
 | Graphics card | NVIDIA RTX 4090, 24 GB | NVIDIA RTX card with at least 16 GB |
 | Driver | 580.196 | 535.216 or newer |
 | Memory | 64 GB | at least 32 GB |
-| Free disk space | | about 30 GB for the installation and the data of one task |
 
-The recommendations for graphics card, driver and memory are those of [Isaac Lab](https://isaac-sim.github.io/IsaacLab/v2.2.1/source/setup/installation/index.html). Cards without ray tracing cores, such as the A100 and H100, cannot run Isaac Sim. Block Plucking runs in MuJoCo and does not need Isaac Sim. It takes about 15 GB of disk space.
+The recommendations for graphics card, driver and memory are those of [Isaac Lab](https://isaac-sim.github.io/IsaacLab/v2.2.1/source/setup/installation/index.html). Cards without ray tracing cores, such as the A100 and H100, cannot run Isaac Sim. Block Plucking runs in MuJoCo and does not need Isaac Sim.
 
 With less graphics memory than we had, run fewer programs at once: `JOBS=2 bash scripts/reproduce.sh peg_insert`.
 
-### Get the code
+### Clone the repo
 
 ```bash
 git clone https://github.com/shaekhShithil/SEVI.git
@@ -78,9 +77,9 @@ source .venv/bin/activate
 uv pip install -e ".[mujoco]"
 ```
 
-### Peg, nut and gear (Isaac Lab)
+### Assembly tasks: Peg, Nut and Gear
 
-These tasks run in [Isaac Lab](https://isaac-sim.github.io/IsaacLab/), which needs an environment of its own and a large download. Tested with Isaac Sim 5.0.0 and Isaac Lab 2.2.1.
+Peg Insertion, Nut Threading and Gear Meshing run in [Isaac Lab](https://isaac-sim.github.io/IsaacLab/), which needs an environment of its own and a large download. Tested with Isaac Sim 5.0.0 and Isaac Lab 2.2.1.
 
 ```bash
 conda create -n sevi-isaac python=3.11 -y
