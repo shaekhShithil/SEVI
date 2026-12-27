@@ -1,3 +1,5 @@
+<p align="center"><img src="media/logo.svg" width="90" alt="SEVI logo: a shield with an S"></p>
+
 <h1 align="center">SEVI: Safe Evidential Real-World Reinforcement Learning</h1>
 
 <p align="center">
