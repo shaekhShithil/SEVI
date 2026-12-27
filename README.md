@@ -35,13 +35,25 @@
 
 **SEVI** lets a robot learn a task with reinforcement learning while a safety filter checks every action before it runs. An *Evidential Safety Critic* predicts how risky the action is, and how much evidence supports that prediction. If the risk or the uncertainty is too high, a *recovery policy* takes over, and then hands control back to the task policy.
 
-<p align="center"><img width="80%" src="media/how_it_works.gif" alt="Safe and familiar: the task policy acts. Risk is high or uncertainty is high: recovery takes over."></p>
-
 **Contents:** [Installation](#installation) · [Quick start](#quick-start) · [Training](#training) · [Tasks](#tasks) · [Use SEVI in your own code](#use-sevi-in-your-own-code) · [Code structure](#code-structure) · [Good to know](#good-to-know) · [Citation](#citation)
 
 ## Installation
 
-Linux with an NVIDIA graphics card.
+### System requirements
+
+| | Tested on | Recommended for the Isaac Lab tasks |
+|---|---|---|
+| System | Ubuntu 22.04 | Ubuntu 22.04 |
+| Graphics card | NVIDIA RTX 4090, 24 GB | NVIDIA RTX card with at least 16 GB |
+| Driver | 580.196 | 535.216 or newer |
+| Memory | 64 GB | at least 32 GB |
+| Free disk space | | about 30 GB for the installation and the data of one task |
+
+The recommendations for graphics card, driver and memory are those of [Isaac Lab](https://isaac-sim.github.io/IsaacLab/v2.2.1/source/setup/installation/index.html). Cards without ray tracing cores, such as the A100 and H100, cannot run Isaac Sim. Block Plucking runs in MuJoCo and does not need Isaac Sim. It takes about 15 GB of disk space.
+
+With less graphics memory than we had, run fewer programs at once: `JOBS=2 bash scripts/reproduce.sh peg_insert`.
+
+### Get the code
 
 ```bash
 git clone https://github.com/shaekhShithil/SEVI.git
@@ -98,7 +110,6 @@ python -c "import torch, sevi; print('Graphics card found:', torch.cuda.is_avail
 - **MuJoCo cannot open a display**, for example on a server: `export MUJOCO_GL=egl`.
 - **`--teleop keyboard` opens no window with uv:** use the conda environment for it. The Python that uv installs may lack a working window library.
 - **Isaac Sim seems to hang at the first start:** it builds caches, which takes several minutes. Later starts are faster.
-- **Out of graphics memory:** run fewer programs at once, for example `JOBS=2 bash scripts/reproduce.sh peg_insert`.
 
 </details>
 
